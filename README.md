@@ -4,6 +4,12 @@ Inbound lead qualification across **web chat** and **inbound phone**, with knowl
 
 > Portfolio project.
 
+## Demo
+
+**[Audit trail demo (MP4, 82 s)](demo/leadflow-audit-trail-demo.mp4)**: the CRM sync endpoint is taken offline, a visitor chats and asks for a person, the sync events show as failed in `/admin/events`, the endpoint comes back and each event is replayed, then the lead's transcript. Recorded against the local app; the CRM sync target is still a stub n8n workflow (see Sprint 6).
+
+Live app: [leadflow-ai-nine-amber.vercel.app](https://leadflow-ai-nine-amber.vercel.app)
+
 ## Status
 
 | Sprint | Status | What it ships |
