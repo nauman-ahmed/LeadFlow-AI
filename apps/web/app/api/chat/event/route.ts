@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     await sb.from('leads').update({ status: 'handoff' }).eq('id', conv.lead_id);
     // Sync once per conversation, not on every repeated click.
     if (!conv.handoff) {
-      void syncCrmEvent(
+      syncCrmEvent(
         {
           event: 'lead.handoff',
           lead: { id: conv.lead_id, source: 'web', language: conv.language ?? 'en', status: 'handoff' },

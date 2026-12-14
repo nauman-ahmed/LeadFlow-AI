@@ -167,7 +167,7 @@ export async function confirmIntroCalBooking(
     prompt_version: `booking-confirmed-${promptVersion()}`
   });
 
-  void syncCrmEvent({
+  syncCrmEvent({
     event: 'lead.booked',
     lead: { id: leadId, source: channel, language: convLanguage, status: 'booked' },
     conversation: { id: conversationId, channel },

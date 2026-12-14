@@ -326,7 +326,7 @@ async function runOneTool(
           content: vapiOneLine(JSON.stringify({ tool: canon, reason })),
           prompt_version: `voice-handoff-${promptVersion()}`
         });
-        void syncCrmEvent({
+        syncCrmEvent({
           event: 'lead.handoff',
           lead: { id: ctx.leadId, source: 'voice', language: ctx.language, status: 'handoff' },
           conversation: { id: ctx.conversationId, channel: 'voice' },
