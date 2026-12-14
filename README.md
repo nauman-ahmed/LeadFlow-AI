@@ -6,7 +6,15 @@ Inbound lead qualification across **web chat** and **inbound phone**, with knowl
 
 ## Demo
 
+![LeadFlow chat demo: answers cited from the knowledge base, a clear no to out-of-scope work, no guessing, French, and the scored lead in the admin](demo/leadflow-chat-demo.gif)
+
+*The GIF plays at 2× speed. Full version with captions: [chat and admin demo (MP4, 2:15)](demo/leadflow-chat-and-admin-demo.mp4).*
+
+**[Chat and admin demo (MP4, 2:15)](demo/leadflow-chat-and-admin-demo.mp4)**: recorded on the live site. Answers from the knowledge base with the source cited, a clear "no" to building a custom app, no guessing on an off-topic question, French detected automatically, a qualified lead and its score, the admin login, the leads list, and a voice call's transcript.
+
 **[Audit trail demo (MP4, 82 s)](demo/leadflow-audit-trail-demo.mp4)**: the CRM sync endpoint is taken offline, a visitor chats and asks for a person, the sync events show as failed in `/admin/events`, the endpoint comes back and each event is replayed, then the lead's transcript. Recorded against the local app; the CRM sync target is still a stub n8n workflow (see Sprint 6).
+
+Earlier recordings (with sound, from an older version of the app): [chat booking](demo/final_1.mov) and [chat and voice booking with Cal.com](demo/final_2.mov).
 
 Live app: [leadflow-ai-nine-amber.vercel.app](https://leadflow-ai-nine-amber.vercel.app)
 
