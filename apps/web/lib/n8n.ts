@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { env } from './env';
 import { claimFailedEvent, markEvent, recordEvent } from './auditLog';
 
@@ -47,10 +48,9 @@ export interface CrmSyncPayload extends Record<string, unknown> {
 
 /**
  * Sends one event to the n8n CRM sync webhook and records it in crm_events:
- * a 'pending' row before the call, then 'success' or 'failed'. Never throws,
- * so callers can fire and forget.
+ * a 'pending' row before the call, then 'success' or 'failed'. Never throws.
  */
-export async function syncCrmEvent(
+export async function deliverCrmEvent(
   payload: CrmSyncPayload,
   refs: { leadId: string | null; conversationId?: string | null }
 ): Promise<void> {
@@ -67,6 +67,25 @@ export async function syncCrmEvent(
   } catch (err) {
     console.error(`[crm-sync] ${payload.event} failed`, err);
     await markEvent(eventId, 'failed', err);
+  }
+}
+
+/**
+ * Fire-and-forget CRM sync for request handlers. Runs after the response via
+ * Next.js `after()`, which keeps a serverless function (Vercel) alive until the
+ * sync and its audit-log update finish. A plain un-awaited promise could be cut
+ * off once the response is sent, leaving the crm_events row stuck as 'pending'.
+ * Outside a request (scripts, tests) `after()` throws, so it runs immediately.
+ */
+export function syncCrmEvent(
+  payload: CrmSyncPayload,
+  refs: { leadId: string | null; conversationId?: string | null }
+): void {
+  const run = () => deliverCrmEvent(payload, refs);
+  try {
+    after(run);
+  } catch {
+    void run();
   }
 }
 

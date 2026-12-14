@@ -158,7 +158,7 @@ export async function POST(req: Request) {
       role: 'tool',
       content: JSON.stringify({ tool: 'request_handoff', reason: 'visitor asked for a person' })
     });
-    void syncCrmEvent({
+    syncCrmEvent({
       event: 'lead.handoff',
       lead: { id: leadId, source: 'web', language, status: 'handoff' },
       conversation: { id: conversationId, channel: 'web' },
@@ -317,7 +317,7 @@ export async function POST(req: Request) {
 
   // 8. Fire-and-forget CRM sync to n8n for downstream integrations.
   if (isNewLead) {
-    void syncCrmEvent({
+    syncCrmEvent({
       event: 'lead.created',
       lead: { id: leadId, source: 'web', language, status: 'new' },
       conversation: { id: conversationId, channel: 'web' },
@@ -326,7 +326,7 @@ export async function POST(req: Request) {
     }, { leadId, conversationId });
   }
   if (readiness.qualified) {
-    void syncCrmEvent({
+    syncCrmEvent({
       event: 'lead.qualified',
       lead: {
         id: leadId,

@@ -73,7 +73,7 @@ export async function ensureVoiceConversation(
   }
 
   // New caller: send lead.created to the CRM sync (logged in crm_events).
-  void syncCrmEvent(
+  syncCrmEvent(
     {
       event: 'lead.created',
       lead: { id: newLead.id, source: 'voice', language, status: 'new' },

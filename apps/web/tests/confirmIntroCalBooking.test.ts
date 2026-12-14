@@ -10,7 +10,7 @@ vi.mock('@/lib/calcom', () => ({
     status = 502;
   }
 }));
-vi.mock('@/lib/n8n', () => ({ syncCrmEvent: vi.fn(async () => {}) }));
+vi.mock('@/lib/n8n', () => ({ syncCrmEvent: vi.fn() }));
 vi.mock('@/lib/prompts', () => ({ promptVersion: () => 'test' }));
 
 import { createBooking } from '@/lib/calcom';
@@ -42,7 +42,7 @@ const input = {
 describe('confirmIntroCalBooking', () => {
   beforeEach(() => {
     vi.mocked(createBooking).mockResolvedValue(BOOKING as never);
-    vi.mocked(syncCrmEvent).mockResolvedValue(undefined);
+    vi.mocked(syncCrmEvent).mockImplementation(() => {});
   });
 
   it('writes the appointment as an upsert on cal_booking_id', async () => {
