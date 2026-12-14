@@ -14,8 +14,8 @@ Inbound lead qualification across **web chat** and **inbound phone**, with knowl
 | 3 | ✅ Done | Cal.com booking (availability + create booking), HMAC-SHA256 verified Cal.com webhooks, booking upsert on `cal_booking_id` so retries never double-book |
 | 4 | ✅ Done | Vapi voice agent: `/api/voice/server` with tools `capture_lead`, `search_kb`, `check_availability`, `create_booking`, `request_handoff`; shared-secret webhook auth |
 | 5 | 🟡 Partly done | English + French prompts, UI strings and knowledge base |
-| 6 | 🟡 Partly done | Human handoff (chat event + voice tool) done; CRM sync is still a stub n8n workflow |
-| 7 | 🟡 Partly done | Demo videos in `demo/`; automated tests and hosted deploy still to do |
+| 6 | 🟡 Partly done | Human handoff (chat event + voice tool) done. Every CRM sync send is logged in `crm_events` (pending → success / failed) and shown at `/admin/events`, where failed events can be replayed. The sync itself is still a stub n8n workflow: nothing reaches a real CRM yet |
+| 7 | ✅ Done | Demo videos in `demo/`; hosted on Vercel; unit tests (Vitest, `npm test`) and GitHub Actions CI (typecheck, tests, build on every push and pull request) |
 
 ## Architecture (current)
 
@@ -113,6 +113,7 @@ npm run dev:widget # http://localhost:5173  (Vite test harness)
 - Open <http://localhost:3000>. Click the chat bubble. Send a message.
 - Open <http://localhost:3000/admin> in another tab — refresh after each message to see leads land.
 - Open the lead detail page to inspect the full transcript.
+- Open <http://localhost:3000/admin/events> to see each CRM sync event and its status. Failed events have a Replay button.
 
 ## Tech stack
 
@@ -126,7 +127,7 @@ npm run dev:widget # http://localhost:5173  (Vite test harness)
 | LLM | Qwen via DashScope: `qwen3.6-35b-a3b` chat, `text-embedding-v4` embeddings (768d) |
 | LLM (alternates) | `LLM_PROVIDER=openai` (`gpt-4o-mini`) or `LLM_PROVIDER=ollama` (`mistral:latest`, `nomic-embed-text`) |
 | Scheduling | Cal.com + Google Calendar — Sprint 3 |
-| Real CRM | HubSpot free (toggleable) — Sprint 6 |
+| Real CRM | HubSpot free (toggleable) — planned for Sprint 6, not built yet |
 | Languages | English + French |
 
 ## Useful scripts
@@ -138,6 +139,7 @@ npm run dev:widget # http://localhost:5173  (Vite test harness)
 | `npm run build:widget` | Build embeddable bundle + copy to web/public |
 | `npm run build:web` | Build Next.js production bundle |
 | `npm run typecheck` | TypeScript check across workspaces |
+| `npm test` | Unit tests (Vitest, `apps/web/tests/`); no network or database needed. CI runs these with the typecheck and build: `.github/workflows/ci.yml` |
 | `npm run voice:gate` | Local proxy on :3002 that exposes only `POST /api/voice/server`; put your tunnel (e.g. `cloudflared tunnel --url http://127.0.0.1:3002`) in front of this, never in front of the app, so `/admin` stays private |
 
 ## Cost target

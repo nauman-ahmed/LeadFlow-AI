@@ -101,6 +101,35 @@ code, pre { font-family: var(--mono); }
 .badge.status-handoff   { background: #fef3c7; color: #92400e; }
 .badge.status-lost      { background: #fee2e2; color: #991b1b; }
 
+/* CRM events (/admin/events) */
+.badge.event-pending  { background: #fef3c7; color: #92400e; }
+.badge.event-success  { background: #dcfce7; color: #166534; }
+.badge.event-failed   { background: #fee2e2; color: #991b1b; }
+.badge.event-replayed { background: #dbeafe; color: #1e40af; }
+.event-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.event-filters a {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+.event-filters a.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.event-error { max-width: 320px; color: var(--danger); overflow-wrap: anywhere; }
+.event-replay {
+  padding: 4px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.event-replay:hover { background: var(--primary); color: #fff; }
+
 .tag {
   display: inline-block;
   padding: 2px 8px;
