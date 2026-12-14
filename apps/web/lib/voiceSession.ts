@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Language } from '@/lib/types';
+import { syncCrmEvent } from '@/lib/n8n';
 
 export interface VoiceConversationContext {
   callId: string;
@@ -70,6 +71,18 @@ export async function ensureVoiceConversation(
   if (convErr || !newConv) {
     throw new Error(`voice conversation insert failed: ${convErr?.message ?? 'unknown'}`);
   }
+
+  // New caller: send lead.created to the CRM sync (logged in crm_events).
+  void syncCrmEvent(
+    {
+      event: 'lead.created',
+      lead: { id: newLead.id, source: 'voice', language, status: 'new' },
+      conversation: { id: newConv.id, channel: 'voice' },
+      correlation_id: callId,
+      timestamp: new Date().toISOString()
+    },
+    { leadId: newLead.id, conversationId: newConv.id }
+  );
 
   return {
     callId,

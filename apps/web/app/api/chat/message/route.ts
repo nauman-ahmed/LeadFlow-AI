@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase';
-import { callN8n } from '@/lib/n8n';
+import { syncCrmEvent } from '@/lib/n8n';
 import { searchKB, formatContext, KB_CONTEXT_CHUNKS } from '@/lib/rag';
 import { chat, type ChatMessage } from '@/lib/llm';
 import { loadPrompt, fillTemplate, promptVersion } from '@/lib/prompts';
@@ -158,14 +158,14 @@ export async function POST(req: Request) {
       role: 'tool',
       content: JSON.stringify({ tool: 'request_handoff', reason: 'visitor asked for a person' })
     });
-    callN8n('/leadflow/crm-sync', {
+    void syncCrmEvent({
       event: 'lead.handoff',
       lead: { id: leadId, source: 'web', language, status: 'handoff' },
       conversation: { id: conversationId, channel: 'web' },
       reason: 'visitor asked for a person',
       correlation_id: sessionId,
       timestamp: new Date().toISOString()
-    }).catch((err) => console.error('[chat/message] handoff sync failed', err));
+    }, { leadId, conversationId });
     handoffText = handoffReply(language, email);
   } else if (existing?.handoff && qualification.contact.email && EMAIL_RE.test(message)) {
     // They asked for a person earlier and are now sharing how to reach them.
@@ -317,16 +317,16 @@ export async function POST(req: Request) {
 
   // 8. Fire-and-forget CRM sync to n8n for downstream integrations.
   if (isNewLead) {
-    callN8n('/leadflow/crm-sync', {
+    void syncCrmEvent({
       event: 'lead.created',
       lead: { id: leadId, source: 'web', language, status: 'new' },
       conversation: { id: conversationId, channel: 'web' },
       correlation_id: sessionId,
       timestamp: new Date().toISOString()
-    }).catch((err) => console.error('[chat/message] crm-sync failed', err));
+    }, { leadId, conversationId });
   }
   if (readiness.qualified) {
-    callN8n('/leadflow/crm-sync', {
+    void syncCrmEvent({
       event: 'lead.qualified',
       lead: {
         id: leadId,
@@ -340,7 +340,7 @@ export async function POST(req: Request) {
       conversation: { id: conversationId, channel: 'web' },
       correlation_id: sessionId,
       timestamp: new Date().toISOString()
-    }).catch((err) => console.error('[chat/message] qualified sync failed', err));
+    }, { leadId, conversationId });
   }
 
   return NextResponse.json({

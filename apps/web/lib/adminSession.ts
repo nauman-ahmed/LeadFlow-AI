@@ -64,6 +64,33 @@ export async function verifySessionToken(
   return safeEqual(token.slice(dot + 1), await sign(expires));
 }
 
+/** HTTP Basic Auth header check, kept for scripts and curl. */
+export function basicAuthOk(header: string): boolean {
+  const [scheme, encoded] = header.split(' ');
+  if (scheme !== 'Basic' || !encoded) return false;
+  let decoded: string;
+  try {
+    decoded = atob(encoded);
+  } catch {
+    return false;
+  }
+  const sep = decoded.indexOf(':');
+  return sep !== -1 && checkCredentials(decoded.slice(0, sep), decoded.slice(sep + 1));
+}
+
+export type AdminAccess = 'ok' | 'denied' | 'disabled';
+
+/**
+ * One admin check for middleware and admin API routes: a valid session cookie
+ * or Basic Auth. Without credentials configured, only local development is let in.
+ */
+export async function adminAccess(cookieValue: string | undefined, authorization: string | null): Promise<AdminAccess> {
+  if (!adminConfigured()) return process.env.NODE_ENV === 'development' ? 'ok' : 'disabled';
+  if (await verifySessionToken(cookieValue)) return 'ok';
+  if (basicAuthOk(authorization ?? '')) return 'ok';
+  return 'denied';
+}
+
 /** Only allow redirects back into the admin area. */
 export function safeNext(next: string | null | undefined): string {
   return next && /^\/admin(\/|$|\?)/.test(next) ? next : '/admin';

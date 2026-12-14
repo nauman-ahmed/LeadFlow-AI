@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { env } from '@/lib/env';
-import { callN8n } from '@/lib/n8n';
+import { syncCrmEvent } from '@/lib/n8n';
 import { searchKB, formatContext, KB_CONTEXT_CHUNKS } from '@/lib/rag';
 import {
   checkAvailability,
@@ -326,14 +326,14 @@ async function runOneTool(
           content: vapiOneLine(JSON.stringify({ tool: canon, reason })),
           prompt_version: `voice-handoff-${promptVersion()}`
         });
-        callN8n('/leadflow/crm-sync', {
+        void syncCrmEvent({
           event: 'lead.handoff',
           lead: { id: ctx.leadId, source: 'voice', language: ctx.language, status: 'handoff' },
           conversation: { id: ctx.conversationId, channel: 'voice' },
           reason,
           correlation_id: ctx.callId,
           timestamp: new Date().toISOString()
-        }).catch((err) => console.error('[voice] handoff crm-sync failed', err));
+        }, { leadId: ctx.leadId, conversationId: ctx.conversationId });
 
         // This tool only flags the lead for a callback; there is no live transfer.
         // Spell that out so the agent never tells the caller they are "connected".

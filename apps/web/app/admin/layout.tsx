@@ -19,6 +19,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin/appointments" style={{ color: '#94a3b8', fontSize: 14, textDecoration: 'none' }}>
           Appointments
         </Link>
+        <Link href="/admin/events" style={{ color: '#94a3b8', fontSize: 14, textDecoration: 'none' }}>
+          CRM events
+        </Link>
         <form method="post" action="/api/admin/logout" style={{ marginLeft: 'auto' }}>
           <button
             type="submit"

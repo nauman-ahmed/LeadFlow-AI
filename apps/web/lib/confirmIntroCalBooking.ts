@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { callN8n } from '@/lib/n8n';
+import { syncCrmEvent } from '@/lib/n8n';
 import { createBooking, CalComError, defaultTimeZone } from '@/lib/calcom';
 import { promptVersion } from '@/lib/prompts';
 import type { Language } from '@/lib/types';
@@ -167,7 +167,7 @@ export async function confirmIntroCalBooking(
     prompt_version: `booking-confirmed-${promptVersion()}`
   });
 
-  callN8n('/leadflow/crm-sync', {
+  void syncCrmEvent({
     event: 'lead.booked',
     lead: { id: leadId, source: channel, language: convLanguage, status: 'booked' },
     conversation: { id: conversationId, channel },
@@ -182,7 +182,7 @@ export async function confirmIntroCalBooking(
     contact: { name: attendeeName, email: attendeeEmail },
     correlation_id: externalId,
     timestamp: new Date().toISOString()
-  }).catch((err) => console.error('[confirmIntroCalBooking] crm-sync failed', err));
+  }, { leadId, conversationId });
 
   return {
     ok: true,
