@@ -244,7 +244,9 @@ create trigger kb_documents_updated_at
 -- -----------------------------------------------------------------------------
 -- Convenience view used by the mock CRM dashboard
 -- -----------------------------------------------------------------------------
-create or replace view leads_overview as
+-- security_invoker: the view obeys row level security on the tables it reads.
+create or replace view leads_overview
+with (security_invoker = true) as
 select
   l.id,
   l.name,

@@ -52,6 +52,11 @@ tmp/
 
 # n8n local data (if running n8n in this folder)
 .n8n/
+# docker-compose mounts n8n/ as n8n's data folder: keep its database, logs and
+# encryption key out of git. Only the docs and workflows are tracked.
+n8n/*
+!n8n/README.md
+!n8n/workflows/
 
 # KB build artifacts
 kb/processed/
@@ -62,3 +67,6 @@ evals/reports/
 
 # Personal project notes (kept local, never committed)
 notes/
+
+# Technical reference (kept local, never committed)
+TECHNICAL_REFERENCE.md
