@@ -1,6 +1,7 @@
 // Minimal in-memory stand-in for the Supabase query builder used in unit tests.
 // Records every call so tests can assert on them; `upsert` honours onConflict
 // the way a unique constraint would, so a repeated key keeps one row.
+// `lookups` answer .single()/.maybeSingle(); `lists` answer an awaited query.
 
 export interface FakeCall {
   table: string;
@@ -10,7 +11,7 @@ export interface FakeCall {
 
 type Row = Record<string, unknown>;
 
-export function createFakeSupabase(lookups: Record<string, Row | null> = {}) {
+export function createFakeSupabase(lookups: Record<string, Row | null> = {}, lists: Record<string, Row[]> = {}) {
   const calls: FakeCall[] = [];
   const tables: Record<string, Map<string, Row>> = {};
   let autoId = 0;
@@ -21,9 +22,9 @@ export function createFakeSupabase(lookups: Record<string, Row | null> = {}) {
 
   function builder(name: string) {
     const record = (method: string, args: unknown[]) => calls.push({ table: name, method, args });
-    const done = { data: null, error: null };
+    const done = { data: lists[name] ?? null, error: null };
     const b: Record<string, unknown> = {};
-    for (const method of ['select', 'eq', 'order', 'limit', 'update']) {
+    for (const method of ['select', 'eq', 'neq', 'order', 'limit', 'update']) {
       b[method] = (...args: unknown[]) => {
         record(method, args);
         return b;
