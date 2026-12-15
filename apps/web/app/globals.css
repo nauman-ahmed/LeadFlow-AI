@@ -130,6 +130,21 @@ code, pre { font-family: var(--mono); }
 }
 .event-replay:hover { background: var(--primary); color: #fff; }
 
+/* Cancel booking (appointments list, lead page) */
+.cancel-booking {
+  padding: 4px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cancel-booking:hover:not(:disabled) { background: var(--danger); color: #fff; }
+.cancel-booking:disabled { opacity: 0.6; cursor: default; }
+
 .tag {
   display: inline-block;
   padding: 2px 8px;

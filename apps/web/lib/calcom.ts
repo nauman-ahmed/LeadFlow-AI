@@ -3,7 +3,8 @@
 // Endpoints used:
 //   GET  /v2/slots               header cal-api-version: 2024-09-04
 //   POST /v2/bookings            header cal-api-version: 2026-02-25
-//   POST /v2/bookings/:uid/cancel
+//   POST /v2/bookings/:uid/cancel  header cal-api-version: 2024-08-13
+//   GET  /v2/bookings/:uid         header cal-api-version: 2024-08-13
 //
 // Docs (current as of 2026-05): https://cal.com/docs/api-reference/v2/
 //
@@ -272,6 +273,15 @@ export async function cancelBooking(uid: string, reason = 'Cancelled by user'): 
     apiVersion: CANCEL_API_VERSION,
     body: JSON.stringify({ cancellationReason: reason })
   });
+}
+
+/** Current Cal.com status of a booking, e.g. 'accepted' or 'cancelled'. */
+export async function getBookingStatus(uid: string): Promise<string> {
+  const res = await cal<{ data?: { status?: string } }>(`/v2/bookings/${encodeURIComponent(uid)}`, {
+    method: 'GET',
+    apiVersion: CANCEL_API_VERSION
+  });
+  return String(res.data?.status ?? '').toLowerCase();
 }
 
 // -----------------------------------------------------------------------------

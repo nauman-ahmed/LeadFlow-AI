@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
+import { isCancellable } from '@/lib/cancelAppointment';
+import { CancelBookingButton } from '../CancelBookingButton';
+import { CancelNotice } from '../CancelNotice';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +13,12 @@ function formatDate(iso: string | null | undefined) {
 }
 
 /** All Cal-linked rows — includes bookings with no lead (e.g. created only on cal.com). */
-export default async function AdminAppointmentsPage() {
+export default async function AdminAppointmentsPage({
+  searchParams
+}: {
+  searchParams: Promise<{ cancel?: string }>;
+}) {
+  const { cancel } = await searchParams;
   const sb = createServerClient();
   const { data: rows, error } = await sb
     .from('appointments')
@@ -28,6 +36,8 @@ export default async function AdminAppointmentsPage() {
         <span className="muted small">{rows?.length ?? 0} rows</span>
       </div>
 
+      <CancelNotice code={cancel} />
+
       {error && (
         <div className="card" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}>
           <strong>Database error:</strong> {error.message}
@@ -42,7 +52,7 @@ export default async function AdminAppointmentsPage() {
       )}
 
       {!error && rows && rows.length > 0 && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>
@@ -50,6 +60,7 @@ export default async function AdminAppointmentsPage() {
                 <th>End (UTC)</th>
                 <th>Status</th>
                 <th>Lead</th>
+                <th aria-label="Actions" />
                 <th>Cal booking id</th>
               </tr>
             </thead>
@@ -72,6 +83,15 @@ export default async function AdminAppointmentsPage() {
                       </Link>
                     ) : (
                       <span className="muted">— (no lead)</span>
+                    )}
+                  </td>
+                  <td>
+                    {isCancellable(r) && (
+                      <CancelBookingButton
+                        id={r.id}
+                        back="/admin/appointments"
+                        label={`the booking on ${formatDate(r.start_at)} UTC`}
+                      />
                     )}
                   </td>
                   <td>
