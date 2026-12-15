@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TimeZoneNote } from './LocalTime';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,7 +23,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin/events" style={{ color: '#94a3b8', fontSize: 14, textDecoration: 'none' }}>
           CRM events
         </Link>
-        <form method="post" action="/api/admin/logout" style={{ marginLeft: 'auto' }}>
+        <span style={{ marginLeft: 'auto', color: '#94a3b8', fontSize: 12 }}>
+          <TimeZoneNote />
+        </span>
+        <form method="post" action="/api/admin/logout">
           <button
             type="submit"
             style={{

@@ -1,13 +1,9 @@
 import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
 import { CRM_EVENT_STATUSES, type CrmEventStatus } from '@/lib/auditLog';
+import { LocalTime } from '../LocalTime';
 
 export const dynamic = 'force-dynamic';
-
-function formatDate(iso: string | null | undefined) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleString('en-US', { timeZone: 'UTC' });
-}
 
 const REPLAY_NOTICE: Record<string, { text: string; ok: boolean }> = {
   ok: { text: 'Event re-sent to the CRM sync and marked replayed.', ok: true },
@@ -100,11 +96,11 @@ export default async function AdminEventsPage({
       )}
 
       {!error && rows.length > 0 && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>
-                <th>Time (UTC)</th>
+                <th>Time</th>
                 <th>Type</th>
                 <th>Lead</th>
                 <th>Status</th>
@@ -115,7 +111,7 @@ export default async function AdminEventsPage({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="small muted">{formatDate(r.created_at)}</td>
+                  <td className="small muted"><LocalTime iso={r.created_at} /></td>
                   <td>
                     <code className="small">{r.event_type}</code>
                   </td>

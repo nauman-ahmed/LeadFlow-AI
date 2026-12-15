@@ -4,17 +4,13 @@ import { createServerClient } from '@/lib/supabase';
 import { isCancellable } from '@/lib/cancelAppointment';
 import { CancelBookingButton } from '../../CancelBookingButton';
 import { CancelNotice } from '../../CancelNotice';
+import { LocalTime } from '../../LocalTime';
 
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ cancel?: string }>;
-}
-
-function formatDate(iso: string | null | undefined) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleString();
 }
 
 export default async function LeadDetailPage({ params, searchParams }: PageProps) {
@@ -63,8 +59,8 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
           <dt>Language</dt><dd>{lead.language}</dd>
           <dt>Source</dt><dd>{lead.source}</dd>
           <dt>Qualification</dt><dd>{lead.qualification_score}/100</dd>
-          <dt>Created</dt><dd>{formatDate(lead.created_at)}</dd>
-          <dt>Updated</dt><dd>{formatDate(lead.updated_at)}</dd>
+          <dt>Created</dt><dd><LocalTime iso={lead.created_at} /></dd>
+          <dt>Updated</dt><dd><LocalTime iso={lead.updated_at} /></dd>
         </dl>
       </section>
 
@@ -93,8 +89,8 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
                       {a.status}
                     </span>
                   </td>
-                  <td style={{ padding: '8px 6px' }}>{formatDate(a.start_at)}</td>
-                  <td style={{ padding: '8px 6px' }}>{formatDate(a.end_at)}</td>
+                  <td style={{ padding: '8px 6px' }}><LocalTime iso={a.start_at} /></td>
+                  <td style={{ padding: '8px 6px' }}><LocalTime iso={a.end_at} /></td>
                   <td style={{ padding: '8px 6px' }}>
                     {a.cal_booking_id ? (
                       <code style={{ fontSize: '0.85em' }}>{a.cal_booking_id}</code>
@@ -104,11 +100,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
                   </td>
                   <td style={{ padding: '8px 6px', textAlign: 'right' }}>
                     {isCancellable(a) && (
-                      <CancelBookingButton
-                        id={a.id}
-                        back={`/admin/leads/${id}`}
-                        label={`the booking on ${formatDate(a.start_at)}`}
-                      />
+                      <CancelBookingButton id={a.id} back={`/admin/leads/${id}`} startAt={a.start_at} />
                     )}
                   </td>
                 </tr>
@@ -130,8 +122,8 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
             <span className="tag">{conv.language}</span>
             {conv.handoff && <span className="badge status-handoff">handoff</span>}
             <span className="muted small" style={{ marginLeft: 'auto' }}>
-              {formatDate(conv.started_at)}
-              {conv.ended_at ? ` → ${formatDate(conv.ended_at)}` : ''}
+              <LocalTime iso={conv.started_at} />
+              {conv.ended_at && <> → <LocalTime iso={conv.ended_at} /></>}
             </span>
           </header>
 

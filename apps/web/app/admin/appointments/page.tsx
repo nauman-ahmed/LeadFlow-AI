@@ -3,14 +3,9 @@ import { createServerClient } from '@/lib/supabase';
 import { isCancellable } from '@/lib/cancelAppointment';
 import { CancelBookingButton } from '../CancelBookingButton';
 import { CancelNotice } from '../CancelNotice';
+import { LocalTime } from '../LocalTime';
 
 export const dynamic = 'force-dynamic';
-
-function formatDate(iso: string | null | undefined) {
-  if (!iso) return '—';
-  // Columns are labelled UTC; without timeZone this used the server's local zone.
-  return new Date(iso).toLocaleString('en-US', { timeZone: 'UTC' });
-}
 
 /** All Cal-linked rows — includes bookings with no lead (e.g. created only on cal.com). */
 export default async function AdminAppointmentsPage({
@@ -56,8 +51,8 @@ export default async function AdminAppointmentsPage({
           <table className="table">
             <thead>
               <tr>
-                <th>Start (UTC)</th>
-                <th>End (UTC)</th>
+                <th>Start</th>
+                <th>End</th>
                 <th>Status</th>
                 <th>Lead</th>
                 <th aria-label="Actions" />
@@ -67,8 +62,8 @@ export default async function AdminAppointmentsPage({
             <tbody>
               {rows.map((r: any) => (
                 <tr key={r.id}>
-                  <td className="small muted">{formatDate(r.start_at)}</td>
-                  <td className="small muted">{formatDate(r.end_at)}</td>
+                  <td className="small muted"><LocalTime iso={r.start_at} /></td>
+                  <td className="small muted"><LocalTime iso={r.end_at} /></td>
                   <td>
                     <span className={`badge status-${r.status === 'booked' ? 'booked' : 'lost'}`}>
                       {r.status}
@@ -87,11 +82,7 @@ export default async function AdminAppointmentsPage({
                   </td>
                   <td>
                     {isCancellable(r) && (
-                      <CancelBookingButton
-                        id={r.id}
-                        back="/admin/appointments"
-                        label={`the booking on ${formatDate(r.start_at)} UTC`}
-                      />
+                      <CancelBookingButton id={r.id} back="/admin/appointments" startAt={r.start_at} />
                     )}
                   </td>
                   <td>
