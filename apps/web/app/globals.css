@@ -130,6 +130,9 @@ code, pre { font-family: var(--mono); }
 }
 .event-replay:hover { background: var(--primary); color: #fff; }
 
+/* Keeps the date on one line and the time on the next when a column is narrow. */
+.table time { display: inline-block; min-width: 7em; }
+
 /* Cancel booking (appointments list, lead page) */
 .cancel-booking {
   padding: 4px 12px;

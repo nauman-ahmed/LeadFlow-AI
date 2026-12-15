@@ -1,19 +1,9 @@
 import Link from 'next/link';
 import { createServerClient } from '@/lib/supabase';
 import type { LeadOverview } from '@/lib/types';
+import { LocalTime } from './LocalTime';
 
 export const dynamic = 'force-dynamic';
-
-function formatDate(iso: string | null | undefined) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  return d.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
 
 export default async function AdminPage() {
   const sb = createServerClient();
@@ -67,7 +57,7 @@ export default async function AdminPage() {
             <tbody>
               {(leads as LeadOverview[]).map((lead) => (
                 <tr key={lead.id}>
-                  <td className="small muted">{formatDate(lead.created_at)}</td>
+                  <td className="small muted"><LocalTime iso={lead.created_at} /></td>
                   <td><span className={`badge status-${lead.status}`}>{lead.status}</span></td>
                   <td>{lead.source}</td>
                   <td>{lead.language}</td>
